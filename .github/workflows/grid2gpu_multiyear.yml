@@ -1,0 +1,27 @@
+name: Grid2GPU PVGIS Multi-Year Validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install numpy pandas
+      - name: Download PVGIS and run validation
+        run: python grid2gpu_multiyear/download_and_validate.py
+      - name: Upload validation outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: grid2gpu-pvgis-2014-2023
+          path: grid2gpu_multiyear/output/
+          if-no-files-found: error
